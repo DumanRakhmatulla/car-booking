@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: #f3f4f6;
+      padding-bottom: 80px;
+      color: #333;
+    }
+
+    h1 {
+      text-align: center;
+      margin: 20px 0;
+      font-size: 28px;
+    }
+
+    form {
+      max-width: 500px;
+      margin: 0 auto;
+      background-color: #fff;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+
+    .button-group {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    #change {
+      background-color: #f0f0f0;
+    }
+
+    #change:hover {
+      background-color: #e0e0e0;
+    }
+
+    #save {
+      background-color: #007bff;
+      color: white;
+    }
+
+    #save:hover {
+      background-color: #0069d9;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background-color: #ffffff;
+      border-top: 1px solid #ddd;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 1000;
+      box-shadow: 0 -1px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .bottom-nav button {
+      background: none;
+      border: none;
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #555;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .bottom-nav button:hover {
+      color: #000;
+    }
+
+    .bottom-nav button.active {
+      color: #007bff;
+      font-weight: 600;
+    }
+
+    .bottom-nav button span {
+      font-size: 20px;
+    }
+    .logout-button {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background-color: #dc3545;
+      color: white;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .logout-button:hover {
+      background-color: #c82333;
+    }
+
+    .delete-account-btn {
+position: fixed;
+bottom: 70px; /* was 10px, now above 60px bottom nav */
+left: 10px;
+background-color: red;
+color: white;
+padding: 8px 14px;
+border: none;
+border-radius: 6px;
+cursor: pointer;
+}
+
+
+  </style>
+</head>
+<body>
+<button class="logout-button" onclick="logout()">Logout</button>
+
+<h1>Profile</h1>
+
+<form id="profileForm">
+  <label for="fullName">Name</label>
+  <input type="text" id="fullName" disabled />
+
+  <label for="login">Login</label>
+  <input type="text" id="login" disabled />
+
+
+
+  <div class="button-group">
+    <button id="change">Change</button>
+    <button id="save" type="submit">Save</button>
+  </div>
+</form>
+
+<button class="delete-account-btn" id="deleteAccountBtn">Delete Account</button>
+
+<div class="bottom-nav">
+  <button class="active" onclick="window.location.href='/admin/admin-AllCars.html'">
+    <span>🚗</span>
+    All Cars
+  </button>
+  <button onclick="window.location.href='/admin/admin-bookings.html'">
+    <span>📅</span>
+    Bookings
+  </button>
+  <button onclick="window.location.href='/admin/admin-allUsers.html'">
+    <span>👤👤</span>
+    All Users
+  </button>
+  <button onclick="window.location.href='/admin/admin-profile.html'">
+    <span>👤</span>
+    Profile
+  </button>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+          window.location.href = "/login.html";
+          return;
+      }
+
+      // Получение текущего пользователя
+      fetch("http://localhost:8080/api/users/me", {
+          method: "GET",
+          headers: {
+              "Authorization": "Bearer " + token,
+              "Content-Type": "application/json"
+          }
+      })
+      .then(res => {
+          if (!res.ok) throw new Error("Ошибка при загрузке профиля");
+          return res.json();
+      })
+      .then(data => {
+          document.getElementById('fullName').value = data.fullName;
+          document.getElementById('login').value = data.username; // или email, если есть
+          document.getElementById('password').value = data.password || "";
+      })
+      .catch(error => console.error("Error in profile:", error));
+
+      // Разрешить редактирование
+      document.getElementById('change').addEventListener('click', function(event) {
+          event.preventDefault();
+          document.getElementById('fullName').disabled = false;
+          document.getElementById('login').disabled = false;
+          document.getElementById('password').disabled = false;
+      });
+
+      // Сохранить изменения
+      document.getElementById('profileForm').addEventListener('submit', function(event) {
+          event.preventDefault();
+          const name = document.getElementById('fullName').value;
+          const login = document.getElementById('login').value;
+          const password = document.getElementById('password').value;
+
+          if (!name || !login || !password) {
+              alert("Fill out all fields!");
+              return;
+          }
+
+          fetch("http://localhost:8080/api/users/me", {
+              method: 'PUT',
+              headers: {
+                  'Authorization': 'Bearer ' + token,
+                  'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({ fullName: name, username: login, password: password })
+          })
+          .then(response => {
+              if (!response.ok) throw new Error("Failed to update profile.");
+              return response.json();
+          })
+          .then(() => {
+              alert("Profile updated successfully!");
+              document.getElementById('fullName').disabled = true;
+              document.getElementById('login').disabled = true;
+              document.getElementById('password').disabled = true;
+          })
+          .catch(error => {
+              console.error("Error:", error);
+              alert("Failed to update profile.");
+          });
+      });
+  });
+
+  // Logout
+  function logout() {
+      if (confirm("Вы действительно хотите выйти?")) {
+          localStorage.removeItem("token");
+          window.location.href = "/login.html";
+      }
+  }
+</script>
+
+<script>
+  document.getElementById("deleteAccountBtn").addEventListener("click", function () {
+    if (!confirm("Are you sure you want to delete your account? This action cannot be undone.")) {
+      return;
+    }
+
+    fetch('http://localhost:8080/api/users/me', {
+      method: 'DELETE',
+      headers: {
+        'Authorization': 'Bearer ' + localStorage.getItem('token')
+      }
+    })
+    .then(res => {
+      if (!res.ok) {
+        throw new Error("Failed to delete account");
+      }
+      alert("Account deleted successfully.");
+      localStorage.removeItem('token');
+      window.location.href = "/login.html";
+    })
+    .catch(err => {
+      console.error("Delete account error:", err);
+      alert("Failed to delete account.");
+    });
+  });
+</script>
+</body>
+</html>
